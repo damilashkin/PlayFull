@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 860" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#150b33"/>
+      <stop offset=".5" stop-color="#0b0f26"/>
+      <stop offset="1" stop-color="#05060f"/>
+    </linearGradient>
+    <radialGradient id="smP"><stop offset="0" stop-color="#c026d3" stop-opacity=".8"/><stop offset="1" stop-color="#c026d3" stop-opacity="0"/></radialGradient>
+    <radialGradient id="smB"><stop offset="0" stop-color="#4f46e5" stop-opacity=".75"/><stop offset="1" stop-color="#4f46e5" stop-opacity="0"/></radialGradient>
+    <radialGradient id="smC"><stop offset="0" stop-color="#22d3ee" stop-opacity=".7"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5d0fe"/><stop offset="1" stop-color="#d946ef"/>
+    </linearGradient>
+    <linearGradient id="fi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a5f3fc"/><stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="soft2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="glow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowS" x="-90%" y="-90%" width="280%" height="280%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="480" height="860" fill="url(#sky)"/>
+
+  <!-- Дым -->
+  <g filter="url(#soft)">
+    <ellipse cx="60" cy="120" rx="160" ry="140" fill="url(#smP)"/>
+    <ellipse cx="430" cy="210" rx="170" ry="160" fill="url(#smB)"/>
+    <ellipse cx="360" cy="60" rx="130" ry="110" fill="url(#smC)"/>
+    <ellipse cx="30" cy="420" rx="140" ry="200" fill="url(#smP)"/>
+    <ellipse cx="455" cy="500" rx="150" ry="210" fill="url(#smB)"/>
+    <ellipse cx="240" cy="300" rx="200" ry="150" fill="url(#smC)" opacity=".5"/>
+  </g>
+  <g filter="url(#soft2)" opacity=".55">
+    <ellipse cx="120" cy="640" rx="120" ry="70" fill="url(#smP)"/>
+    <ellipse cx="380" cy="680" rx="130" ry="80" fill="url(#smC)"/>
+  </g>
+
+  <!-- Пряди дыма -->
+  <g stroke="#e879f9" stroke-opacity=".2" fill="none" stroke-width="3" stroke-linecap="round" filter="url(#glowS)">
+    <path d="M30 300 C 80 258 108 322 158 282"/>
+    <path d="M450 350 C 400 312 372 372 326 336"/>
+    <path d="M52 590 C 104 556 132 612 182 578"/>
+    <path d="M430 610 C 380 578 352 632 306 600"/>
+  </g>
+
+  <!-- Молнии -->
+  <g fill="none" stroke-linecap="round" filter="url(#glowS)">
+    <path d="M104 250 l-18 38 22 7 -24 44" stroke="#67e8f9" stroke-width="3" opacity=".9"/>
+    <path d="M382 288 l16 34 -20 9 22 40" stroke="#f0abfc" stroke-width="3" opacity=".85"/>
+    <path d="M64 556 l-14 30 18 6 -18 34" stroke="#a5b4fc" stroke-width="2.4" opacity=".7"/>
+    <path d="M420 540 l14 28 -16 7 18 32" stroke="#67e8f9" stroke-width="2.4" opacity=".7"/>
+    <path d="M240 176 l-10 26 14 5 -12 28" stroke="#f5d0fe" stroke-width="2.2" opacity=".6"/>
+  </g>
+
+  <!-- Пол и отражение -->
+  <rect y="706" width="480" height="154" fill="#04050c"/>
+  <g filter="url(#soft)" opacity=".55">
+    <ellipse cx="170" cy="742" rx="130" ry="34" fill="url(#smP)"/>
+    <ellipse cx="330" cy="752" rx="130" ry="34" fill="url(#smC)"/>
+  </g>
+  <g stroke="#e879f9" stroke-opacity=".18" stroke-width="1.4">
+    <path d="M0 712 h480"/><path d="M0 730 h480" stroke-opacity=".1"/>
+  </g>
+
+  <!-- Карточка логотипа -->
+  <g>
+    <rect x="56" y="246" width="368" height="368" rx="90" fill="#0d1030"/>
+    <rect x="56" y="246" width="368" height="368" rx="90" fill="none" stroke="#a855f7" stroke-width="3.5" filter="url(#glowS)"/>
+    <rect x="56" y="246" width="368" height="368" rx="90" fill="none" stroke="#f0abfc" stroke-width="1.2" opacity=".7"/>
+
+    <!-- Дорожки платы -->
+    <g stroke="#38bdf8" stroke-width="2.2" opacity=".34" fill="none" stroke-linecap="round">
+      <path d="M92 330 h44 l18 18 h40"/>
+      <path d="M388 330 h-44 l-18 18 h-36"/>
+      <path d="M92 540 h56 l16 -16 h26"/>
+      <path d="M388 540 h-56 l-16 -16 h-26"/>
+      <path d="M150 268 v40 l16 16"/>
+      <path d="M330 268 v40 l-16 16"/>
+      <path d="M92 430 h30 l14 -14"/>
+      <path d="M388 430 h-30 l-14 -14"/>
+      <path d="M200 596 v-26 l14 -14"/>
+      <path d="M280 596 v-26 l-14 -14"/>
+    </g>
+    <g fill="#38bdf8" opacity=".6">
+      <circle cx="92" cy="330" r="4.5"/><circle cx="388" cy="330" r="4.5"/>
+      <circle cx="92" cy="540" r="4.5"/><circle cx="388" cy="540" r="4.5"/>
+      <circle cx="150" cy="268" r="4.5"/><circle cx="330" cy="268" r="4.5"/>
+      <circle cx="92" cy="430" r="4.5"/><circle cx="388" cy="430" r="4.5"/>
+      <circle cx="200" cy="596" r="4.5"/><circle cx="280" cy="596" r="4.5"/>
+    </g>
+    <g stroke="#d946ef" stroke-width="2" opacity=".26" fill="none" stroke-linecap="round">
+      <path d="M118 292 h34"/><path d="M328 292 h34"/>
+      <path d="M118 574 h40"/><path d="M322 574 h40"/>
+    </g>
+
+    <!-- Пламя -->
+    <g transform="translate(86.4 225.4) scale(0.6)" filter="url(#glow)">
+      <path fill="none" stroke="url(#fo)" stroke-width="15" stroke-linejoin="round"
+        d="M256 92 C 268 138 296 166 320 200 C 352 242 366 288 366 330 A 110 110 0 1 1 146 330 C 146 280 166 246 196 214 C 212 196 224 176 230 150 C 246 178 254 200 252 224 C 268 208 276 190 278 168 C 282 150 272 118 256 92 Z"/>
+      <path fill="none" stroke="url(#fi)" stroke-width="10" stroke-linejoin="round"
+        d="M256 232 C 266 256 286 272 298 296 A 60 60 0 1 1 214 300 C 216 276 232 260 244 246 C 250 240 254 236 256 232 Z"/>
+    </g>
+  </g>
+</svg>

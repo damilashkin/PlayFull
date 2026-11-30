@@ -1,0 +1,4 @@
+{
+  "path": "flutter/lib/widgets/traffic_light_indicator.dart",
+  "content": "import 'package:flutter/material.dart';\n\nclass TrafficLightIndicator extends StatelessWidget {\n  final String status;\n  const TrafficLightIndicator({super.key, required this.status});\n\n  Color get _color {\n    switch (status) {\n      case 'green':\n        return Colors.green;\n      case 'yellow':\n        return Colors.amber;\n      case 'red':\n        return Colors.red;\n      default:\n        return Colors.grey;\n    }\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return Container(\n      width: 16,\n      height: 16,\n      decoration: BoxDecoration(color: _color, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),\n    );\n  }\n}\n"
+}

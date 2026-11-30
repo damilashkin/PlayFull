@@ -1,0 +1,14 @@
+{
+  "path": "ios/Runner/Info.plist",
+  "notes": "Добавьте ключи разрешений внутри <dict>:",
+  "keys": [
+    "<key>NSCameraUsageDescription</key>",
+    "<string>Приложению нужен доступ к камере для фотографирования еды.</string>",
+    "<key>NSLocationWhenInUseUsageDescription</key>",
+    "<string>Приложению нужен доступ к геолокации для трекинга пробежек.</string>",
+    "<key>NSLocationAlwaysUsageDescription</key>",
+    "<string>Приложению нужен доступ к геолокации для трекинга пробежек.</string>",
+    "<key>NSMotionUsageDescription</key>",
+    "<string>Приложению нужен доступ к шагомеру.</string>"
+  ]
+}

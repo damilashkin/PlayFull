@@ -1,0 +1,16 @@
+{
+  "name": "PlayFuel",
+  "short_name": "PlayFuel",
+  "description": "Экосистема для спортивных команд: питание, активность, тренировки и чат с тренером",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b091c",
+  "theme_color": "#0b091c",
+  "lang": "ru",
+  "icons": [
+    { "src": "assets/app-icon.svg", "sizes": "180x180", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/app-icon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/splash-bg.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

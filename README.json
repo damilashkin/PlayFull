@@ -1,0 +1,12 @@
+{
+  "note": "Это JSON-обёртка для хранения файлов Flutter-проекта PlayFuel. Содержимое каждого файла находится в соседних .json. Для запуска создайте обычный Flutter-проект и скопируйте содержимое по указанным путям.",
+  "project": "PlayFuel Flutter MVP",
+  "stack": ["Flutter 3.x", "Dart", "Supabase", "Pedometer", "Geolocator", "Firebase Cloud Messaging", "Image Picker", "HTTP"],
+  "steps": [
+    "1. flutter create playfuel",
+    "2. Заменить pubspec.yaml содержимым из flutter/pubspec.yaml.json",
+    "3. Скопировать lib/main.dart из flutter/lib/main.dart.json и т.д.",
+    "4. В Supabase создать таблицы users, teams, food_logs, activity_logs (схема в flutter/database_schema.json)",
+    "5. Добавить в main.dart URL и anonKey Supabase, настроить Firebase для FCM"
+  ]
+}
