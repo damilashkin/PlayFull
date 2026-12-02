@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayFuel</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="PlayFuel" />
+  <meta name="theme-color" content="#0b091c" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    // PWA-теги: в превью разрешён только link rel=stylesheet, поэтому
+    // icon / apple-touch-icon / manifest вставляются программно.
+    // PNG-версии иконок (assets/app-icon.png 512, assets/apple-touch-icon.png 180)
+    // генерируются на клиенте из SVG в src/app.js (ensurePngAssets) — при
+    // деплое достаточно положить рядом эти файлы, теги уже готовы.
+    (function () {
+      var links = [
+        '<link rel="icon" type="image/png" href="assets/app-icon.png" />',
+        '<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />',
+        '<link rel="manifest" href="manifest.json" />'
+      ];
+      var head = document.head;
+      links.forEach(function (html) { head.insertAdjacentHTML('beforeend', html); });
+    })();
+  </script>
+</head>
+<body>
+  <div id="app">
+
+    <!-- SPLASH -->
+    <section id="splash-screen" class="screen active">
+      <div class="splash">
+        <img src="assets/splash-bg.svg" class="splash-bg" alt="" />
+        <div class="splash-overlay"></div>
+        <div class="splash-caption">
+          <h1 class="splash-title">PlayFuel</h1>
+          <p class="splash-sub">SPORT TEAM ECOSYSTEM</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTH -->
+    <section id="auth-screen" class="screen">
+      <div class="auth-wrap">
+        <img src="assets/logo.svg" class="auth-logo" alt="PlayFuel" />
+        <h1 class="auth-title">PlayFuel</h1>
+        <p class="subtitle">Экосистема для спортивных команд</p>
+
+        <label class="field-label">Войти как</label>
+        <div class="role-toggle">
+          <button class="role-btn active" data-role="player">🏃 Игрок</button>
+          <button class="role-btn" data-role="coach">👨‍🏫 Тренер</button>
+        </div>
+
+        <label class="field-label" for="auth-name">Ваше имя</label>
+        <input id="auth-name" type="text" placeholder="Например: Алексей" autocomplete="name" />
+
+        <label class="field-label" for="auth-phone">Телефон / Email</label>
+        <input id="auth-phone" type="text" placeholder="+7 999 000-00-00" autocomplete="tel" />
+
+        <label class="field-label" for="auth-code">Инвайт-код команды</label>
+        <input id="auth-code" type="text" placeholder="Код от тренера" autocomplete="off" />
+
+        <label class="remember-row" for="remember-me">
+          <input id="remember-me" type="checkbox" checked />
+          <span>Запомнить меня</span>
+        </label>
+
+        <div id="create-team-block" class="hidden">
+          <label class="field-label" for="new-team-name">Название новой команды</label>
+          <input id="new-team-name" type="text" placeholder="Например: Юниоры 2010" />
+          <p class="formula-note">Код берётся из поля выше, либо генерируется автоматически, если поле пустое.</p>
+        </div>
+
+        <button id="login-btn" class="btn btn-primary">Войти</button>
+        <button id="create-team-btn" class="btn btn-secondary hidden">➕ Создать команду</button>
+        <button id="reset-data-btn" class="btn btn-secondary btn-small" style="margin-top:10px">🔄 Сбросить все данные</button>
+      </div>
+    </section>
+
+    <!-- PLAYER -->
+    <section id="player-screen" class="screen">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <img src="assets/logo.svg" class="topbar-logo" alt="" />
+          <div>
+            <div class="topbar-title">PlayFuel</div>
+            <div class="topbar-sub" id="today-date"></div>
+          </div>
+        </div>
+        <button id="player-logout" class="btn-icon">↩</button>
+      </header>
+
+      <main class="screen-content">
+
+        <!-- HOME / BENTO DASHBOARD -->
+        <div id="player-home" class="tab-panel active">
+          <div class="bento-grid">
+
+            <!-- Brand -->
+            <div class="bento-card bento-full brand-card">
+              <img src="assets/app-icon.svg" class="brand-icon" alt="PlayFuel" />
+              <div class="brand-text">
+                <div class="brand-title">PlayFuel</div>
+                <div class="brand-sub" id="brand-team">Спорт-экосистема</div>
+              </div>
+            </div>
+
+            <!-- Nutrition ring -->
+            <div class="bento-card bento-large">
+              <div class="bento-head">
+                <span>Питание</span>
+                <span class="live-dot"></span>
+              </div>
+              <div class="macro-ring">
+                <div class="ring-label">
+                  <span id="eaten-cal">0</span>
+                  <small>из <span id="goal-cal">0</span> ккал</small>
+                </div>
+                <svg viewBox="0 0 120 120" class="ring">
+                  <defs>
+                    <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#d946ef" />
+                      <stop offset="100%" stop-color="#38bdf8" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="52" class="ring-bg" />
+                  <circle id="cal-ring" cx="60" cy="60" r="52" class="ring-progress" stroke-dasharray="327" stroke-dashoffset="327" />
+                </svg>
+              </div>
+              <div class="macro-row">
+                <div class="macro"><span class="dot protein"></span>Б <b id="day-protein">0</b>г</div>
+                <div class="macro"><span class="dot fat"></span>Ж <b id="day-fat">0</b>г</div>
+                <div class="macro"><span class="dot carbs"></span>У <b id="day-carbs">0</b>г</div>
+              </div>
+            </div>
+
+            <!-- Steps -->
+            <div class="bento-card bento-small">
+              <div class="bento-icon">👟</div>
+              <b id="steps-val">0</b>
+              <small>шагов</small>
+            </div>
+
+            <!-- Burned -->
+            <div class="bento-card bento-small">
+              <div class="bento-icon">⚡</div>
+              <b id="burned-val">0</b>
+              <small>ккал</small>
+            </div>
+
+            <!-- Add food -->
+            <div class="bento-card bento-full">
+              <div class="bento-head"><span>Добавить приём пищи</span></div>
+              <label class="photo-input" for="food-photo">
+                <span>📷 Сфотографировать еду</span>
+                <input id="food-photo" type="file" accept="image/*" capture="environment" />
+              </label>
+              <div id="recognition-status" class="status hidden">Распознаём блюдо…</div>
+
+              <div id="food-result" class="food-result hidden">
+                <div class="food-thumb">🍽</div>
+                <div class="food-info">
+                  <h4 id="dish-name">—</h4>
+                  <p id="dish-macros">—</p>
+                </div>
+              </div>
+              <button id="add-food-btn" class="btn btn-primary hidden">➕ Добавить в дневник</button>
+
+              <div id="manual-food" class="manual-food hidden">
+                <label class="field-label">Введите блюдо вручную</label>
+                <input id="mf-name" type="text" placeholder="Название блюда" />
+                <div class="grid-2">
+                  <div><label class="field-label">Вес, г</label><input id="mf-weight" type="number" min="1" placeholder="250" /></div>
+                  <div><label class="field-label">Калории</label><input id="mf-cal" type="number" min="0" placeholder="300" /></div>
+                </div>
+                <div class="grid-2">
+                  <div><label class="field-label">Белки, г</label><input id="mf-protein" type="number" min="0" placeholder="20" /></div>
+                  <div><label class="field-label">Жиры, г</label><input id="mf-fat" type="number" min="0" placeholder="10" /></div>
+                </div>
+                <label class="field-label">Углеводы, г</label>
+                <input id="mf-carbs" type="number" min="0" placeholder="35" />
+                <button id="mf-add-btn" class="btn btn-primary">Добавить в дневник</button>
+              </div>
+            </div>
+
+            <!-- Recent food -->
+            <div class="bento-card bento-full">
+              <div class="bento-head"><span>Последние блюда</span></div>
+              <ul id="player-food-list" class="list"></ul>
+            </div>
+
+            <!-- Water tracker -->
+            <div class="bento-card bento-full water-card">
+              <div class="bento-head">
+                <span>💧 Вода сегодня</span>
+                <span class="water-count" id="water-count">0 мл</span>
+              </div>
+              <div class="water-track" id="water-track"></div>
+              <div class="water-actions">
+                <button id="add-water-btn" class="btn btn-primary btn-small">+250 мл</button>
+                <button id="reset-water-btn" class="btn btn-secondary btn-small">Сброс</button>
+              </div>
+            </div>
+
+            <!-- Next workout -->
+            <div class="bento-card bento-wide workout-bento" id="next-workout-card">
+              <div class="bento-head"><span>Ближайшая тренировка</span></div>
+              <div class="workout-bento-row">
+                <div class="workout-bento-thumb">▶</div>
+                <div>
+                  <div class="workout-bento-title" id="next-workout-title">—</div>
+                  <div class="workout-bento-meta" id="next-workout-meta">—</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live news -->
+            <div class="bento-card bento-full news-bento">
+              <div class="bento-head">
+                <span>Live-новости</span>
+                <div class="news-header-actions">
+                  <div class="live-pill"><span class="live-dot"></span> LIVE</div>
+                  <button class="news-refresh-btn" title="Обновить">↻</button>
+                </div>
+              </div>
+              <div class="news-filter" id="news-filter">
+                <button class="chip active" data-filter="Все">Все</button>
+                <button class="chip" data-filter="Футбол">Футбол</button>
+                <button class="chip" data-filter="Хоккей">Хоккей</button>
+                <button class="chip" data-filter="Баскетбол">Баскетбол</button>
+                <button class="chip" data-filter="Единоборства">Единоборства</button>
+              </div>
+              <div id="home-news-list" class="home-news-list"></div>
+            </div>
+
+            <!-- Leaderboard -->
+            <div class="bento-card bento-full">
+              <div class="bento-head"><span>🏆 Таблица лидеров</span></div>
+              <div id="leaderboard-list" class="leaderboard-list"></div>
+            </div>
+
+            <!-- Calendar -->
+            <div class="bento-card bento-full">
+              <div class="bento-head"><span>📅 Расписание команды</span></div>
+              <div id="team-events" class="events-list"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ACTIVITY -->
+        <div id="player-activity" class="tab-panel">
+          <div class="tile-grid">
+            <div class="tile"><div class="tile-icon">👟</div><b id="run-steps">0</b><small>шагов</small></div>
+            <div class="tile"><div class="tile-icon">⚡</div><b id="run-burned">0</b><small>ккал</small></div>
+            <div class="tile"><div class="tile-icon">🗺</div><b id="run-dist">0.00</b><small>км</small></div>
+            <div class="tile"><div class="tile-icon">⏱</div><b id="run-time">00:00</b><small>время</small></div>
+          </div>
+          <button id="live-steps-btn" class="btn btn-secondary">📡 Авто-подсчёт шагов</button>
+          <div id="live-steps-status" class="steps-status hidden"></div>
+          <div class="card">
+            <h3>Пробежка · GPS</h3>
+            <div id="run-map" class="run-map"></div>
+            <button id="start-run-btn" class="btn btn-primary">▶ Начать пробежку</button>
+            <button id="stop-run-btn" class="btn btn-danger hidden">⏹ Завершить</button>
+          </div>
+        </div>
+
+        <!-- WORKOUTS -->
+        <div id="player-workouts" class="tab-panel">
+          <!-- Каталог видов спорта -->
+          <div id="sport-catalog">
+            <div id="sport-grid" class="sport-grid"></div>
+          </div>
+
+          <!-- Страница вида спорта -->
+          <div id="sport-detail" class="hidden">
+            <button id="sport-back-btn" class="btn btn-secondary btn-small">← Все виды спорта</button>
+            <div class="sport-hero card" id="sport-hero"></div>
+            <div class="chips demo-filter hidden" id="demo-sport-filter"></div>
+            <div id="workouts-list" class="workouts-list"></div>
+          </div>
+        </div>
+
+        <!-- NEWS FULL -->
+        <div id="player-news" class="tab-panel">
+          <div class="card">
+            <div class="news-header">
+              <h3>Новости спорта</h3>
+              <div class="news-header-actions">
+                <div class="live-pill"><span class="live-dot"></span> LIVE</div>
+                <button class="news-refresh-btn" title="Обновить">↻</button>
+              </div>
+            </div>
+            <div class="news-updated" id="news-updated"></div>
+            <div class="news-filter" id="full-news-filter">
+              <button class="chip active" data-filter="Все">Все</button>
+              <button class="chip" data-filter="Футбол">Футбол</button>
+              <button class="chip" data-filter="Хоккей">Хоккей</button>
+              <button class="chip" data-filter="Баскетбол">Баскетбол</button>
+              <button class="chip" data-filter="Единоборства">Единоборства</button>
+            </div>
+            <div id="news-list" class="news-list"></div>
+          </div>
+        </div>
+
+        <!-- CHAT -->
+        <div id="player-chat" class="tab-panel">
+          <div class="card chat-card">
+            <div class="chat-header">
+              <div class="chat-tabs">
+                <button class="chat-tab active" data-mode="team">👥 Команда</button>
+                <button class="chat-tab" data-mode="personal">💬 Тренер</button>
+              </div>
+            </div>
+            <div id="chat-messages" class="chat-messages"></div>
+            <div class="chat-input-row">
+              <input id="chat-input" type="text" placeholder="Напишите сообщение…" />
+              <button id="chat-send" class="btn btn-primary btn-small">➤</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div id="player-profile" class="tab-panel">
+          <div class="card">
+            <h3>Личные данные</h3>
+            <label class="field-label">Имя</label>
+            <input id="p-name" type="text" />
+            <label class="field-label">Пол</label>
+            <select id="p-gender"><option value="male">Мужской</option><option value="female">Женский</option></select>
+            <div class="grid-2">
+              <div><label class="field-label">Вес, кг</label><input id="p-weight" type="number" /></div>
+              <div><label class="field-label">Рост, см</label><input id="p-height" type="number" /></div>
+            </div>
+            <label class="field-label">Возраст</label>
+            <input id="p-age" type="number" />
+            <label class="field-label">Цель</label>
+            <select id="p-goal"><option value="loss">Похудение</option><option value="maintain">Поддержание</option><option value="gain">Набор массы</option></select>
+            <button id="save-profile-btn" class="btn btn-primary">Сохранить</button>
+          </div>
+          <div class="card">
+            <h3>Дневная норма КБЖУ</h3>
+            <p class="formula-note">Расчёт по формуле Миффлина — Сан Жеора</p>
+            <div class="macro-row big">
+              <div class="macro"><span class="dot protein"></span>Б <b id="norm-protein">0</b>г</div>
+              <div class="macro"><span class="dot fat"></span>Ж <b id="norm-fat">0</b>г</div>
+              <div class="macro"><span class="dot carbs"></span>У <b id="norm-carbs">0</b>г</div>
+            </div>
+            <p class="cal-total"><span id="norm-cal">0</span> ккал</p>
+          </div>
+          <div class="card">
+            <button id="open-tips-btn" class="btn btn-primary">💡 База знаний / Советы</button>
+          </div>
+        </div>
+      </main>
+
+      <nav class="glass-dock">
+        <button class="dock-btn active" data-tab="player-home"><span class="dock-icon">◈</span><span class="dock-label">Home</span></button>
+        <button class="dock-btn" data-tab="player-activity"><span class="dock-icon">🏃</span><span class="dock-label">Run</span></button>
+        <button class="dock-btn dock-main" data-tab="player-workouts"><span class="dock-icon">🏋️</span></button>
+        <button class="dock-btn" data-tab="player-news"><span class="dock-icon">📰</span><span class="dock-label">News</span></button>
+        <button class="dock-btn" data-tab="player-chat"><span class="dock-icon">💬</span><span class="dock-label">Chat</span></button>
+        <button class="dock-btn" data-tab="player-profile"><span class="dock-icon">👤</span><span class="dock-label">Profile</span></button>
+      </nav>
+
+      <button id="fab-add" class="fab">＋</button>
+    </section>
+
+    <!-- COACH -->
+    <section id="coach-screen" class="screen">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <img src="assets/logo.svg" class="topbar-logo" alt="" />
+          <div>
+            <div class="topbar-title">PlayFuel Coach</div>
+            <div class="topbar-sub" id="coach-team-label">Панель тренера</div>
+          </div>
+        </div>
+        <button id="coach-logout" class="btn-icon">↩</button>
+      </header>
+
+      <main class="screen-content">
+        <div id="coach-team" class="tab-panel active">
+          <div class="card">
+            <h3>Команда «<span id="team-name">—</span>»</h3>
+            <div class="invite-row">
+              <label class="field-label">Инвайт-код для игроков</label>
+              <div class="code-row">
+                <div class="invite-code" id="team-invite">—</div>
+                <button id="copy-code-btn" class="btn btn-secondary btn-small">📋 Копировать</button>
+              </div>
+            </div>
+            <div class="team-manager">
+              <label class="field-label">Название команды</label>
+              <input id="team-name-input" type="text" placeholder="Название команды" />
+              <div class="team-actions">
+                <button id="rename-team-btn" class="btn btn-secondary btn-small">💾 Сохранить</button>
+                <button id="regen-code-btn" class="btn btn-secondary btn-small">🔁 Новый код</button>
+              </div>
+              <label class="field-label" for="new-team-name-coach">Новая команда</label>
+              <input id="new-team-name-coach" type="text" placeholder="Название (код сгенерируется сам)" />
+              <button id="create-team-coach-btn" class="btn btn-primary">➕ Создать ещё команду</button>
+            </div>
+            <div class="team-switch">
+              <label class="field-label">Активная команда</label>
+              <div id="teams-list" class="teams-list"></div>
+            </div>
+            <div class="news-updated" id="team-status"></div>
+          </div>
+          <div class="card">
+            <h3>Игроки</h3>
+            <div id="players-list" class="players-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>🏆 Таблица лидеров</h3>
+            <div id="coach-leaderboard" class="leaderboard-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>📅 Расписание команды</h3>
+            <div id="coach-events" class="events-list"></div>
+            <div class="event-form">
+              <input id="event-title" type="text" placeholder="Название события" />
+              <input id="event-date" type="date" />
+              <input id="event-time" type="time" />
+              <button id="add-event-btn" class="btn btn-primary">Добавить событие</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🏋️ Добавить тренировку</h3>
+            <div class="event-form">
+              <input id="wt-title" type="text" placeholder="Название" />
+              <input id="wt-muscle" type="text" placeholder="Группа мышц (например: Ноги)" />
+              <select id="wt-sport"></select>
+              <input id="wt-url" type="text" placeholder="Ссылка Rutube (https://rutube.ru/video/...)" />
+              <input id="wt-desc" type="text" placeholder="Описание" />
+              <button id="add-workout-btn" class="btn btn-primary">Добавить тренировку</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="coach-player" class="tab-panel">
+          <button id="back-to-team" class="btn btn-secondary btn-small">← Назад к команде</button>
+          <div class="card">
+            <h3 id="selected-player-name">Игрок</h3>
+            <div class="status-badge" id="player-status">—</div>
+            <div class="stat-row">
+              <div class="stat"><b id="sp-steps">0</b><small>шагов</small></div>
+              <div class="stat"><b id="sp-cal">0</b><small>ккал съедено</small></div>
+              <div class="stat"><b id="sp-burned">0</b><small>ккал сожжено</small></div>
+            </div>
+          </div>
+          <div class="card"><h3>Питание за неделю</h3><div id="nutrition-chart" class="chart"></div></div>
+          <div class="card"><h3>Активность за неделю</h3><div id="activity-chart" class="chart"></div></div>
+          <div class="card"><h3>Последние блюда</h3><ul id="coach-food-list" class="list"></ul></div>
+          <div class="card"><h3>Последний маршрут</h3><div id="coach-map" class="run-map"></div></div>
+        </div>
+
+        <div id="coach-news" class="tab-panel">
+          <div class="card">
+            <div class="news-header">
+              <h3>Новости спорта</h3>
+              <div class="news-header-actions">
+                <div class="live-pill"><span class="live-dot"></span> LIVE</div>
+                <button class="news-refresh-btn" title="Обновить">↻</button>
+              </div>
+            </div>
+            <div class="news-updated" id="coach-news-updated"></div>
+            <div class="news-filter" id="coach-full-news-filter">
+              <button class="chip active" data-filter="Все">Все</button>
+              <button class="chip" data-filter="Футбол">Футбол</button>
+              <button class="chip" data-filter="Хоккей">Хоккей</button>
+              <button class="chip" data-filter="Баскетбол">Баскетбол</button>
+              <button class="chip" data-filter="Единоборства">Единоборства</button>
+            </div>
+            <div id="coach-news-list" class="news-list"></div>
+          </div>
+        </div>
+
+        <div id="coach-chat" class="tab-panel">
+          <div class="card chat-card">
+            <div class="chat-header">
+              <div class="chat-tabs">
+                <button class="chat-tab active" data-mode="team">👥 Команда</button>
+                <button class="chat-tab" data-mode="personal">💬 Игрок</button>
+              </div>
+              <select id="coach-chat-player" class="hidden"></select>
+            </div>
+            <div id="coach-chat-messages" class="chat-messages"></div>
+            <div class="chat-input-row">
+              <input id="coach-chat-input" type="text" placeholder="Напишите сообщение…" />
+              <button id="coach-chat-send" class="btn btn-primary btn-small">➤</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <nav class="glass-dock">
+        <button class="dock-btn active" data-tab="coach-team"><span class="dock-icon">👥</span><span class="dock-label">Команда</span></button>
+        <button class="dock-btn" data-tab="coach-player"><span class="dock-icon">📊</span><span class="dock-label">Игрок</span></button>
+        <button class="dock-btn" data-tab="coach-news"><span class="dock-icon">📰</span><span class="dock-label">News</span></button>
+        <button class="dock-btn" data-tab="coach-chat"><span class="dock-icon">💬</span><span class="dock-label">Chat</span></button>
+      </nav>
+    </section>
+
+    <!-- MODALS -->
+    <div id="tips-modal" class="modal hidden">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <div class="modal-header"><h3>💡 База знаний</h3><button id="close-tips-btn" class="btn-icon">✕</button></div>
+        <div class="chips" id="tips-chips">
+          <button class="chip active" data-filter="all" data-group="tips">Все</button>
+          <button class="chip" data-filter="Питание" data-group="tips">Питание</button>
+          <button class="chip" data-filter="Тренировки" data-group="tips">Тренировки</button>
+          <button class="chip" data-filter="Восстановление" data-group="tips">Восстановление</button>
+          <button class="chip" data-filter="Кардио" data-group="tips">Кардио</button>
+        </div>
+        <div id="tips-list" class="tips-list"></div>
+      </div>
+    </div>
+
+    <div id="video-modal" class="modal hidden">
+      <div class="modal-overlay"></div>
+      <div class="modal-content video-modal">
+        <div class="modal-header"><h3 id="video-title">Rutube</h3><button id="close-video-btn" class="btn-icon">✕</button></div>
+        <div class="video-frame" id="video-frame"></div>
+        <div class="video-add hidden" id="video-add">
+          <input id="video-url-input" type="text" placeholder="Ссылка на видео (Rutube / mp4)" />
+          <button id="save-video-url-btn" class="btn btn-primary btn-small">💾 Сохранить ссылку</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="article-modal" class="modal hidden">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <div class="modal-header"><h3 id="article-title">Новость</h3><button id="close-article-btn" class="btn-icon">✕</button></div>
+        <div class="article-image hidden" id="article-image"><span class="news-ph">📰</span><img class="news-img" alt="" loading="lazy"></div>
+        <div class="article-date" id="article-date"></div>
+        <p id="article-body"></p>
+        <button class="btn btn-secondary" id="article-link">Открыть источник →</button>
+        <div class="article-url hidden" id="article-url"></div>
+      </div>
+    </div>
+
+    <!-- Push notifications -->
+    <div id="push-banner" class="push-banner hidden">
+      <div class="push-icon">🔔</div>
+      <div class="push-text">
+        <div class="push-title" id="push-title">PlayFuel</div>
+        <div class="push-body" id="push-body">Уведомление</div>
+      </div>
+      <button id="push-close" class="push-close">✕</button>
+    </div>
+
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+  <script>
+    // Страховка: заставка никогда не блокирует приложение при сетевых задержках
+    setTimeout(function () {
+      var s = document.getElementById('splash-screen');
+      if (s) s.classList.remove('active');
+    }, 2200);
+  </script>
+</body>
+</html>
