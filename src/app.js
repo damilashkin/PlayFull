@@ -180,14 +180,27 @@ function extractRutubeId(url) {
 // Код живой загрузки через rss2json сохранён: включите
 // LIVE_NEWS_ENABLED = true при запуске вне песочницы (браузер / WebView).
 const LIVE_NEWS_ENABLED = true;
-const NEWS_TIMEOUT = 7000;
+const NEWS_TIMEOUT = 4500;
 const NEWS_ENDPOINT = 'https://api.rss2json.com/v1/api.json?rss_url=';
+const NEWS_PROXIES = [
+  (url) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+  (url) => 'https://corsproxy.io/?' + encodeURIComponent(url),
+  (url) => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url)
+];
 const NEWS_FEEDS = [
   { category: 'Футбол', name: 'Спорт-Экспресс', rss: 'https://www.sport-express.ru/football/rss/' },
+  { category: 'Футбол', name: 'Чемпионат', rss: 'https://www.championat.com/xml/rss_football.xml' },
+  { category: 'Футбол', name: 'Sports.ru', rss: 'https://www.sports.ru/rss/rubric.xml?s=208' },
   { category: 'Хоккей', name: 'Спорт-Экспресс', rss: 'https://www.sport-express.ru/hockey/rss/' },
+  { category: 'Хоккей', name: 'Чемпионат', rss: 'https://www.championat.com/xml/rss_hockey.xml' },
+  { category: 'Хоккей', name: 'Sports.ru', rss: 'https://www.sports.ru/rss/rubric.xml?s=210' },
   { category: 'Баскетбол', name: 'Спорт-Экспресс', rss: 'https://www.sport-express.ru/basketball/rss/' },
+  { category: 'Баскетбол', name: 'Чемпионат', rss: 'https://www.championat.com/xml/rss_basketball.xml' },
+  { category: 'Баскетбол', name: 'Sports.ru', rss: 'https://www.sports.ru/rss/rubric.xml?s=211' },
   { category: 'Единоборства', name: 'Спорт-Экспресс', rss: 'https://www.sport-express.ru/fighting/rss/' },
-  { category: 'Все', name: 'РИА Спорт', rss: 'https://ria.ru/export/rss2/sport/index.xml' }
+  { category: 'Единоборства', name: 'Чемпионат', rss: 'https://www.championat.com/xml/rss_boxing.xml' },
+  { category: 'Все', name: 'РИА Спорт', rss: 'https://ria.ru/export/rss2/sport/index.xml' },
+  { category: 'Все', name: 'Газета.Ru Спорт', rss: 'https://www.gazeta.ru/export/rss/sport.xml' }
 ];
 
 // Оформление обложек по категориям (локально, без картинок из сети)
@@ -212,8 +225,6 @@ const NEWS_COVERS = {
   'Единоборства': svgUri("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 225'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3a0a0a'/><stop offset='1' stop-color='#ef4444'/></linearGradient><radialGradient id='spot' cx='.5' cy='.2' r='.7'><stop offset='0' stop-color='#fef3c7' stop-opacity='.5'/><stop offset='1' stop-color='#fef3c7' stop-opacity='0'/></radialGradient></defs><rect width='400' height='225' fill='url(#g)'/><polygon points='200,0 120,225 280,225' fill='url(#spot)'/><g stroke='#fca5a5' stroke-opacity='.65' stroke-width='3'><line x1='20' y1='70' x2='380' y2='70'/><line x1='20' y1='110' x2='380' y2='110'/><line x1='20' y1='150' x2='380' y2='150'/></g><g fill='#111827'><rect x='14' y='58' width='14' height='104' rx='4'/><rect x='372' y='58' width='14' height='104' rx='4'/></g><circle cx='168' cy='132' r='17' fill='#dc2626'/><circle cx='232' cy='132' r='17' fill='#dc2626'/><rect x='158' y='142' width='20' height='10' rx='4' fill='#991b1b'/><rect x='222' y='142' width='20' height='10' rx='4' fill='#991b1b'/></svg>"),
   'Все': svgUri("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 225'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#0b1020'/><stop offset='1' stop-color='#7c3aed'/></linearGradient><linearGradient id='f' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f5d0fe'/><stop offset='1' stop-color='#d946ef'/></linearGradient></defs><rect width='400' height='225' fill='url(#g)'/><g fill='#e879f9' opacity='.25'><circle cx='40' cy='40' r='3'/><circle cx='90' cy='28' r='2.4'/><circle cx='150' cy='44' r='2.8'/><circle cx='250' cy='30' r='2.4'/><circle cx='310' cy='46' r='3'/><circle cx='360' cy='28' r='2.4'/></g><path d='M200 52 C 208 78 224 92 236 110 C 252 132 258 152 258 170 A 58 58 0 1 1 142 170 C 142 152 150 136 164 122 C 172 112 178 102 180 90 C 188 104 192 116 190 128 C 198 120 202 110 202 98 C 204 88 200 70 200 52 Z' fill='none' stroke='url(#f)' stroke-width='7' stroke-linejoin='round' opacity='.9'/><path d='M200 128 C 206 140 216 148 222 158 A 32 32 0 1 1 178 160 C 180 148 188 140 194 134 C 197 131 199 129 200 128 Z' fill='none' stroke='#67e8f9' stroke-width='5' stroke-linejoin='round'/></svg>")
 };
-
-// (демо-лента удалена: новости загружаются только из живых RSS-лент)
 
 function rss2jsonUrl(rss) {
   return NEWS_ENDPOINT + encodeURIComponent(rss);
@@ -267,7 +278,7 @@ function parseRssItem(it, feed) {
     source: feed.name,
     _ts: it.pubDate ? new Date(it.pubDate).getTime() : 0
   };
-} 
+}
 function parseXmlRss(xmlText, feed) {
   const doc = new DOMParser().parseFromString(String(xmlText || ''), 'text/xml');
   const items = Array.from(doc.querySelectorAll('item, entry'));
@@ -291,30 +302,38 @@ function parseXmlRss(xmlText, feed) {
     }, feed);
   }).filter(Boolean);
 }
-
-async function fetchFeed(feed) {
+async function fetchWithTimeout(url, ms) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), NEWS_TIMEOUT);
+  const timer = setTimeout(() => ctrl.abort(), ms);
   try {
-    try {
-      const res = await fetch(rss2jsonUrl(feed.rss), { signal: ctrl.signal });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.status === 'ok' && Array.isArray(data.items)) {
-          const parsed = data.items.map(it => parseRssItem(it, feed)).filter(Boolean);
-          if (parsed.length) return parsed;
-        }
-      }
-    } catch (_) {}
-
-    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(feed.rss);
-    const res2 = await fetch(proxyUrl, { signal: ctrl.signal });
-    if (!res2.ok) throw new Error('HTTP ' + res2.status);
-    const xml = await res2.text();
-    return parseXmlRss(xml, feed);
+    return await fetch(url, { signal: ctrl.signal });
   } finally {
     clearTimeout(timer);
   }
+}
+async function fetchFeed(feed) {
+  try {
+    const res = await fetchWithTimeout(rss2jsonUrl(feed.rss), NEWS_TIMEOUT);
+    if (res && res.ok) {
+      const data = await res.json();
+      if (data && data.status === 'ok' && Array.isArray(data.items)) {
+        const parsed = data.items.map(it => parseRssItem(it, feed)).filter(Boolean);
+        if (parsed.length) return parsed;
+      }
+    }
+  } catch (_) {}
+
+  for (const makeProxyUrl of NEWS_PROXIES) {
+    try {
+      const res2 = await fetchWithTimeout(makeProxyUrl(feed.rss), NEWS_TIMEOUT);
+      if (!res2 || !res2.ok) continue;
+      const xml = await res2.text();
+      const parsedXml = parseXmlRss(xml, feed);
+      if (parsedXml.length) return parsedXml;
+    } catch (_) {}
+  }
+
+  return [];
 }
 function mergeNews(items) {
   const seen = new Set();
@@ -325,7 +344,7 @@ function mergeNews(items) {
     seen.add(key);
     out.push(it);
   });
-  return out.slice(0, 40);
+  return out.slice(0, 60);
 }
 
 let newsLoading = false;
@@ -347,11 +366,56 @@ async function loadLiveNews() {
   try {
     let fresh = [];
     if (LIVE_NEWS_ENABLED) {
-      // Живой RSS — только в среде с доступом в интернет
       const settled = await Promise.allSettled(NEWS_FEEDS.map(fetchFeed));
       settled.forEach(r => { if (r.status === 'fulfilled' && Array.isArray(r.value)) fresh.push(...r.value); });
     }
     if (fresh.length) {
+      state.news = mergeNews(fresh);
+      saveState();
+      setNewsUpdated();
+    } else if (state.news && state.news.length) {
+      setNewsStatus('Нет сети — показаны сохранённые новости');
+    } else {
+      setNewsStatus('Нет сети — новости временно недоступны');
+    }
+  } catch (e) {
+    setNewsStatus('Ошибка ленты — показаны сохранённые новости');
+  } finally {
+    newsLoading = false;
+    setNewsLoading(false);
+    renderHomeNews();
+    renderFullNews();
+  }
+}
+function getFilteredNews(filter) {
+  const list = state.news || [];
+  return filter === 'Все' ? list : list.filter(n => n.category === filter || n.category === 'Все');
+}
+function newsThumbHtml(n, cls) {
+  const st = newsStyle(n.category);
+  const pic = (n.image && isSafeImage(n.image))
+    ? n.image
+    : (NEWS_COVERS[n.category] || NEWS_COVERS['Все'] || '');
+  const hasImg = !!pic;
+  const cover = '<div class="news-cover" data-icon="' + st.icon + '" style="--ng1:' + escapeHtml(st.g1) + ';--ng2:' + escapeHtml(st.g2) + '">' +
+    (hasImg ? '' : '<span class="news-ph">' + st.icon + '</span>') + '</div>';
+  const img = hasImg
+    ? '<img class="news-img" src="' + escapeHtml(pic) + '" alt="" loading="lazy">'
+    : '';
+  return '<div class="' + cls + '">' + cover + img + '</div>';
+}
+function bindNewsImages(container) {
+  if (!container) return;
+  container.querySelectorAll('img.news-img').forEach(im => {
+    im.onerror = () => {
+      im.remove();
+      const cover = im.parentElement && im.parentElement.querySelector('.news-cover');
+      if (cover && !cover.querySelector('.news-ph')) {
+        cover.insertAdjacentHTML('beforeend', '<span class="news-ph">' + (cover.dataset.icon || '📰') + '</span>');
+      }
+    };
+  });
+}
       // Только успешная запись в localStorage — мусорные копии не сохраняем
       state.news = mergeNews(fresh);
       saveState();
