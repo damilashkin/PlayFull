@@ -416,58 +416,6 @@ function bindNewsImages(container) {
     };
   });
 }
-      // Только успешная запись в localStorage — мусорные копии не сохраняем
-      state.news = mergeNews(fresh);
-      saveState();
-      setNewsUpdated();
-    } else if (state.news && state.news.length) {
-      // Сеть/сервис недоступны: оставляем кэш из localStorage, без фейковых записей
-      setNewsStatus('Нет сети — показаны сохранённые новости');
-    } else {
-      setNewsStatus('Нет сети — новости временно недоступны');
-    }
-  } catch (e) {
-    setNewsStatus('Ошибка ленты — показаны сохранённые новости');
-  } finally {
-    newsLoading = false;
-    setNewsLoading(false);
-    renderHomeNews();
-    renderFullNews();
-  }
-}
-function getFilteredNews(filter) {
-  const list = state.news || [];
-  return filter === 'Все' ? list : list.filter(n => n.category === filter || n.category === 'Все');
-}
-// Картинка новости (локальная SVG-обложка или валидный https-URL)
-// поверх градиентного фолбэка. При onerror картинка убирается и
-// наружу проступает градиент с иконкой категории.
-function newsThumbHtml(n, cls) {
-  const st = newsStyle(n.category);
-  // Реальная картинка из ленты; если её нет — локальная SVG-обложка по категории
-  const pic = (n.image && isSafeImage(n.image))
-    ? n.image
-    : (NEWS_COVERS[n.category] || NEWS_COVERS['Все'] || '');
-  const hasImg = !!pic;
-  const cover = '<div class="news-cover" data-icon="' + st.icon + '" style="--ng1:' + escapeHtml(st.g1) + ';--ng2:' + escapeHtml(st.g2) + '">' +
-    (hasImg ? '' : '<span class="news-ph">' + st.icon + '</span>') + '</div>';
-  const img = hasImg
-    ? '<img class="news-img" src="' + escapeHtml(pic) + '" alt="" loading="lazy">'
-    : '';
-  return '<div class="' + cls + '">' + cover + img + '</div>';
-}
-function bindNewsImages(container) {
-  if (!container) return;
-  container.querySelectorAll('img.news-img').forEach(im => {
-    im.onerror = () => {
-      im.remove();
-      const cover = im.parentElement && im.parentElement.querySelector('.news-cover');
-      if (cover && !cover.querySelector('.news-ph')) {
-        cover.insertAdjacentHTML('beforeend', '<span class="news-ph">' + (cover.dataset.icon || '📰') + '</span>');
-      }
-    };
-  });
-}
 
 function mifflin(user) {
   const bmr = user.gender === 'male'
