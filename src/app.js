@@ -267,6 +267,54 @@ function parseRssItem(it, feed) {
     source: feed.name,
     _ts: it.pubDate ? new Date(it.pubDate).getTime() : 0
   };
+} 
+function parseXmlRss(xmlText, feed) {
+  const doc = new DOMParser().parseFromString(String(xmlText || ''), 'text/xml');
+  const items = Array.from(doc.querySelectorAll('item, entry'));
+  return items.map(node => {
+    const getText = (tag) => {
+      const el = node.querySelector(tag);
+      return el ? (el.textContent || '').trim() : '';
+    };
+    const linkEl = node.querySelector('link');
+    const rawLink = linkEl ? (linkEl.getAttribute('href') || linkEl.textContent || '').trim() : '';
+    const enc = node.querySelector('enclosure');
+    const encUrl = enc ? (enc.getAttribute('url') || '') : '';
+    const descHtml = getText('description') || getText('summary') || getText('content\\:encoded');
+    return parseRssItem({
+      title: getText('title'),
+      link: rawLink,
+      description: descHtml,
+      pubDate: getText('pubDate') || getText('updated') || getText('published'),
+      enclosure: encUrl ? { url: encUrl } : null,
+      image: encUrl || extractImageFromHtml(descHtml)
+    }, feed);
+  }).filter(Boolean);
+}
+
+async function fetchFeed(feed) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), NEWS_TIMEOUT);
+  try {
+    try {
+      const res = await fetch(rss2jsonUrl(feed.rss), { signal: ctrl.signal });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.status === 'ok' && Array.isArray(data.items)) {
+          const parsed = data.items.map(it => parseRssItem(it, feed)).filter(Boolean);
+          if (parsed.length) return parsed;
+        }
+      }
+    } catch (_) {}
+
+    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(feed.rss);
+    const res2 = await fetch(proxyUrl, { signal: ctrl.signal });
+    if (!res2.ok) throw new Error('HTTP ' + res2.status);
+    const xml = await res2.text();
+    return parseXmlRss(xml, feed);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 function mergeNews(items) {
   const seen = new Set();
